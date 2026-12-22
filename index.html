@@ -14,6 +14,10 @@
   ::selection { background:var(--ink); color:var(--paper); }
   html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); accent-color:var(--hot); caret-color:var(--hot);
     font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; word-break:keep-all; }
+  /* 휴대폰에서 페이지가 손가락을 따라 밀리거나 튕기지 않게 고정한다. 메뉴만 위아래로 움직인다 */
+  html,body { overscroll-behavior:none; touch-action:none; }
+  body { position:fixed; inset:0; width:100%; }
+  #menu button, #menu summary, #menu label { touch-action:pan-y pinch-zoom; }
   #c { position:fixed; inset:0; width:100%; height:100%; touch-action:none; display:block; }
   #c.out { filter:grayscale(.85); transition:filter 600ms ease-out; }
   [hidden] { display:none !important; }
@@ -42,12 +46,12 @@
   .hint { font-size:14px; }
 
   /* 메뉴: 고른 곡의 나이테가 주인공, 한가운데가 시작 버튼 */
-  #menu { position:fixed; inset:0; overflow:auto; scrollbar-color:var(--ink) transparent; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+  #menu { position:fixed; inset:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:none; touch-action:pan-y pinch-zoom; scrollbar-color:var(--ink) transparent; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
   .stage { position:sticky; top:0; height:100vh; height:100dvh; display:grid; place-items:center; padding:16px; }
   .plate { position:relative; width:min(100%,calc(100vh - 32px)); aspect-ratio:1; }
   .plate canvas { width:100%; height:100%; display:block; }
   #go { position:absolute; inset:0; margin:auto; width:25%; height:25%; min-height:0; padding:0; border:0; font-size:clamp(22px,2.7vw,36px); }
-  .side { padding:clamp(24px,7vh,72px) clamp(20px,5vw,72px) 48px clamp(8px,2vw,24px); max-width:600px; width:100%; }
+  .side { padding:clamp(24px,7vh,72px) clamp(20px,5vw,72px) 48px clamp(8px,2vw,24px); max-width:600px; width:100%; min-width:0; overflow-x:clip; }
   #lang { position:absolute; z-index:1; top:8px; right:16px; min-height:44px; border:0; font-size:17px; }
   h1 { font-size:clamp(56px,7vw,100px); line-height:1; letter-spacing:-.02em; margin:0 0 14px; }
   .diff { display:flex; margin:28px 0 6px; padding:4px; gap:4px; border:2px solid var(--ink); border-radius:999px; }
@@ -62,7 +66,7 @@
   .level i { width:5px; height:8px; border-radius:3px; background:currentColor; opacity:.25; }
   .level i:nth-child(2) { height:12px; } .level i:nth-child(3) { height:16px; } .level i:nth-child(4) { height:20px; }
   .level i.on { opacity:1; }
-  .part { margin-top:44px; display:grid; gap:10px; }
+  .part { margin-top:44px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
   .part h2 { margin:0 0 2px; }
   #shared { padding:14px 0 24px; }
   #shared b { font-size:24px; font-weight:900; overflow-wrap:anywhere; }
