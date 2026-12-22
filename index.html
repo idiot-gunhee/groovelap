@@ -179,7 +179,7 @@ const COLORS = {drum:'#221a33',bass:'#2546d8',hat:'#b3186d',stab:'#0b7a55',lead:
 const PAPER = '#fffdfa', INK = '#221a33', HOT = '#d8371f';
 let STEP = 60/BPM/4, LAP = STEP*16;   // 플레이 모드에서는 곡마다 바뀐다
 const setBpm = b => { STEP = 60/b/4; LAP = STEP*16; };
-const WINDOW = .13, PERFECT = .06, TAU = Math.PI*2;
+const WINDOW = .13, PERFECT = .05, TAU = Math.PI*2;
 const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
 const ease = x => { x=clamp(x); return x*x*(3-2*x); };
 
@@ -333,7 +333,7 @@ const SONGS = [
 const LEVELS = ['쉬움','보통','어려움'];
 const LETTER = {D:0,B:1,H:2,C:3,L:4};
 // gap: 연달아 누르는 최소 칸 수, win: 판정 폭(초), miss: 놓쳤을 때 게이지 감소
-const DIFFS = [{gap:4,win:.16,good:.08,miss:4},{gap:2,win:.13,good:.06,miss:7},{gap:1,win:.1,good:.045,miss:9}];     // win 맞힘, good Perfect (앞뒤 초)
+const DIFFS = [{gap:4,win:.16,good:.055,miss:4},{gap:2,win:.13,good:.05,miss:7},{gap:1,win:.1,good:.04,miss:9}];     // win 맞힘, good Perfect (앞뒤 초)
 function buildGame(song,diff) {
   const D = DIFFS[diff], laps = [], notes = [], now = {}, strength = s => s%16===0?5:s%8===0?4:s%4===0?3:s%2===0?2:1;
   let lastAbs = -99;
@@ -456,12 +456,14 @@ const median = a => { const b = [...a].sort((x,y)=>x-y); return b.length ? (b[b.
 const store = { get(k,d){ try { return JSON.parse(localStorage.getItem('loop.'+k)) ?? d; } catch { return d; } },
                 set(k,v){ try { localStorage.setItem('loop.'+k,JSON.stringify(v)); } catch {} } };
 let sync = store.get('sync',0), S = null, drift = null;
+let lat = 0;
 function clock() {
   const off = ac.currentTime-performance.now()/1000;
+  const l = ac.outputLatency||0; if (drift===null) lat = l; else lat += (l-lat)*.01;
   if (drift===null || Math.abs(off-drift)>.15) drift = off; else drift += (off-drift)*.03;
   return performance.now()/1000+drift;
 }
-const songTime = () => clock()-S.t0-(ac.outputLatency||0)-sync/1000;
+const songTime = () => clock()-S.t0-lat-sync/1000;
 const fresh = (auto,song,make) => ({ game:song?.info ? {gauge:70,combo:0,max:0,pts:0,fail:false,count:[0,0,0]} : null, win:song?.info ? Math.min(DIFFS[song.diff].win,.75*DIFFS[song.diff].gap*STEP) : WINDOW, good:song?.info ? DIFFS[song.diff].good : PERFECT, errs:[], auto, song, make, bus:null, t0:0, abs:-16, hits:song?song.notes.map(()=>null):[], next:0, move:0, plan:0, back:0,
   side:-1, moveT:-9, strays:0, solo:[], deg:5, pops:[], fx:[], hitT:-9, strayT:-9, wave:-9, push:[0,0], ended:false, paused:false, frozen:0 });
 async function start(auto,song=BUILTIN,make=null) {
@@ -741,6 +743,17 @@ function drawBursts(t) {
     g.globalAlpha = 1;
   }
 }
+// 공의 안팎 위치(-1 안쪽, 1 바깥쪽). 누른 때가 아니라 악보를 따르므로, 점 한가운데를 언제나 제때 지나고 튀지 않는다
+const GLIDE = .11;
+function ballSide(t,lap) {
+  let v = -1;
+  for (let i=lap-1;i<=lap+1;i++) {
+    const L = i<0 ? null : lapInfo(i).layer; if (!L) continue;
+    const list = (L.view||L).at, turn = (at,dir) => { v += (dir-v)*ease((t-(i*16+at)*STEP)/GLIDE+.5); };
+    list.forEach((s,k) => turn(s,k%2?-1:1)); if (list.length%2) turn(15.6,-1);      // 홀수면 바퀴 끝에서 안으로 돌아온다
+  }
+  return v;
+}
 function draw(t) {
   const lap = Math.floor(t/LAP), info = lapInfo(lap), pos = t/STEP-lap*16, sc = scene(lap);
   g.globalAlpha = 1; g.fillStyle = sc.bg; g.fillRect(0,0,W,H);
@@ -791,7 +804,7 @@ function draw(t) {
   }
 
   // 공
-  const e = ease((t-S.moveT)/.06), r = RING+AMP*S.side*(2*e-1), [bx,by] = at(pos,r);
+  const free = M||!info.layer&&info.kind!=='count', v = free ? S.side*(2*ease((t-S.moveT)/.09)-1) : ballSide(t,lap), [bx,by] = at(pos,RING+AMP*v);
   drawBursts(t);
   const shake = calm.matches||t<S.strayT ? 0 : Math.sin((t-S.strayT)*75)*8*Math.exp(-(t-S.strayT)*13);      // 헛치면 공만 떨린다
   g.save(); g.translate(bx-Math.sin(ang(pos))*shake,by+Math.cos(ang(pos))*shake); g.rotate(ang(pos)); g.scale(1-.38*kick,1+.34*kick); disc(0,0,14,INK); g.restore();
@@ -893,7 +906,7 @@ async function tapStart() {
   $('tapSaid').textContent = ''; tapLabel();
 }
 function tapHit(stamp) {
-  const t = clock()-(performance.now()-stamp)/1000-(ac.outputLatency||0)-tap.t0; if (t<-GAP/2) return;
+  const t = clock()-(performance.now()-stamp)/1000-lat-tap.t0; if (t<-GAP/2) return;
   tap.errs.push(t-Math.round(t/GAP)*GAP); tapLabel(); if (tap.errs.length<10) return;
   const e = tap.errs.slice(2).sort((a,b)=>a-b), m = Math.round(median(e)*200)*5;
   if (e[6]-e[1]>.13) return tapStop(tr('누른 간격이 들쭉날쭉해요. 다시 해 보세요.','Those taps were uneven. Try again.'));
