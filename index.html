@@ -740,7 +740,10 @@ addEventListener('hashchange',fromHash);
 
 /* ===== 그리기 ===== */
 let W=0,H=0;
-function resize() { const d = Math.min(devicePixelRatio||1,1.5); W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0); measureDock(); }
+/* 큰 화면(4K)을 그대로 다 칠하면 내장 그래픽이 60장을 못 따라간다. 칠하는 점은 QHD 만큼까지만 쓰고 화면에 맞춰 늘린다.
+   그래도 끊기면 pace 가 quality 를 한 단계씩 낮춘다 */
+const MAX_PX = 2560*1440; let quality = 1;
+function resize() { W = innerWidth; H = innerHeight; const d = Math.min(devicePixelRatio||1,1.5,Math.sqrt(MAX_PX/(W*H)))*quality; cv.width = W*d; cv.height = H*d; g.setTransform(d,0,0,d,0,0); measureDock(); }
 addEventListener('resize',resize); resize();
 const RING = 250, AMP = 18, ang = s => -Math.PI/2+s*TAU/16;
 const at = (s,r) => [Math.cos(ang(s))*r,Math.sin(ang(s))*r];
@@ -905,8 +908,19 @@ function drawMenuRing() {    // 고른 곡이 완성됐을 때의 나이테를 �
   });
   disc(...at(pos,RING+4),16,INK); g = keep;
 }
-function frame() {
+const pace = {last:0,gaps:[],before:0,done:false};
+function watchPace(now) {      // 약 2초마다 본다. 낮춰도 빨라지지 않으면(절전 모드처럼 기기가 묶어 둔 경우) 되돌리고 그만둔다
+  const gap = now-pace.last; pace.last = now; if (pace.done || gap>500) return;
+  pace.gaps.push(gap); if (pace.gaps.length<120) return;
+  const avg = pace.gaps.reduce((a,b)=>a+b)/pace.gaps.length; pace.gaps = [];
+  if (pace.before && avg>pace.before*.88) { quality /= .8; pace.done = true; resize(); return; }
+  pace.before = 0; if (avg<20) return;
+  if (quality<.55) { pace.done = true; return; }
+  pace.before = avg; quality *= .8; resize();
+}
+function frame(now) {
   requestAnimationFrame(frame);
+  if (S && !S.paused) watchPace(now); else { pace.last = 0; pace.gaps = []; }
   if (tap) return drawSync();
   if (!S) return drawMenuRing();
   const t = S.paused ? S.frozen : songTime();
