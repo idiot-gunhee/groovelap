@@ -16,6 +16,8 @@
   :root { --ink:#221a33; --paper:#fffdfa; --board:#f3ebdd; --edge:#d9cbb4; --kraft:#cdaa7d; --hot:#d8371f; --gold:#e8a92c; --line:#221a3326; --night:#2b2230;
     --ease:cubic-bezier(.2,0,0,1); --put:cubic-bezier(.3,1.5,.5,1); --press:120ms; --state:240ms; --scene:480ms;
     --title:"LoopTitle","LoopBody","Malgun Gothic",sans-serif; --body:"LoopBody","Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; --given:"Pretendard","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  /* 1vh 대신 쓰는 높이. 휴대폰에서는 주소창을 뺀, 지금 보이는 만큼이다 */
+  :root { --h:1vh; } @supports (height:1dvh) { :root { --h:1dvh; } }
   html { font-size:clamp(6.4px,min(100vw / 256,100vh / 144),20px); }
   * { box-sizing:border-box; }
   ::selection { background:var(--ink); color:var(--paper); }
@@ -81,6 +83,7 @@
   .tabs button::after { content:""; position:absolute; left:12%; right:12%; bottom:-.3rem; height:.6rem; border-radius:9rem; background:var(--hot); scale:0 1; transition:scale var(--state) var(--ease); }
   .tabs button[aria-selected=true] { color:var(--ink); } .tabs button[aria-selected=true]::after { scale:1 1; }
   .tabs button:not(:disabled):active { translate:0; box-shadow:none; }
+  .pane > p:empty { display:none; }
   .pane { min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin; scrollbar-color:#221a3340 transparent; display:flex; flex-direction:column; gap:1.8rem; padding:.6rem .8rem 1.2rem; margin:0 -.8rem; }
   #paneSongs { gap:1.2rem; }
   #list { display:flex; flex-direction:column; gap:.8rem; min-height:0; overflow-x:hidden; overflow-y:auto; touch-action:pan-y; padding:.6rem .8rem 1rem; margin:0 -.8rem; scrollbar-width:thin; scrollbar-color:#221a3340 transparent; }
@@ -124,7 +127,7 @@
   #pause,#settings { position:fixed; inset:0; z-index:5; display:grid; align-items:center; justify-items:end; padding:3rem 4rem; pointer-events:none; }
   #pause .sheet,#settings .sheet { pointer-events:auto; }
   #pause .sheet { width:min(56rem,100%); padding:3.6rem; display:grid; gap:1.6rem; } #pause h2 { text-align:center; } #pause p { text-align:center; } #pauseSong { margin-top:-1rem; } #pause .soft { margin-top:.6rem; }
-  #settings { z-index:8; justify-items:center; padding:3vh 2rem; background:#1c122073; pointer-events:auto; } #settings .sheet { width:min(214rem,100%); max-height:100%; display:flex; flex-direction:column; padding:3rem 0 0; }
+  #settings { z-index:8; grid-template-rows:minmax(0,1fr); justify-items:center; padding:3vh 2rem; background:#1c122073; pointer-events:auto; } #settings .sheet { width:min(214rem,100%); max-height:100%; display:flex; flex-direction:column; padding:3rem 0 0; }
   #settings header { display:flex; align-items:center; justify-content:space-between; padding:0 4rem 2rem; border-bottom:.2rem solid var(--line); }
   #setBody { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:0 7rem; overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; padding:1rem 4rem 3.6rem; scrollbar-width:thin; scrollbar-color:#221a3340 transparent; }
   #setBody section { padding-top:2.4rem; display:grid; gap:1.4rem; } #setBody h3 { color:#8a5a2c; }
@@ -138,8 +141,8 @@
   input[type=range]::-moz-range-thumb { width:2.8rem; height:2.8rem; border:.5rem solid var(--ink); border-radius:50%; background:var(--paper); box-shadow:.2rem .35rem .7rem #221a3380; }
 
   /* 결과: 내가 새긴 나이테를 왼쪽에 그대로 두고, 오른쪽에 종이 한 장. 등급은 나이테 한가운데 */
-  #result { position:fixed; inset:0; display:grid; grid-template-columns:minmax(0,1fr) min(88rem,42vw); align-items:center; gap:3rem; padding:0 max(6vw,3rem) 0 3rem; pointer-events:none; } #result .stage { padding:6rem 0 3rem; } #result .plate { width:min(100%,116rem,100vh - 16rem); }
-  #rSheet { pointer-events:auto; max-height:calc(100vh - 4rem); overflow-y:auto; touch-action:pan-y; padding:3.4rem 4rem 3.6rem; display:grid; gap:1.4rem; }
+  #result { position:fixed; inset:0; display:grid; grid-template-columns:minmax(0,1fr) min(88rem,42vw); align-items:center; gap:3rem; padding:0 max(6vw,3rem) 0 3rem; pointer-events:none; } #result .stage { padding:6rem 0 3rem; } #result .plate { width:min(100%,116rem,100*var(--h) - 16rem); }
+  #rSheet { pointer-events:auto; max-height:calc(100*var(--h) - 4rem); overflow-y:auto; touch-action:pan-y; padding:3.4rem 4rem 3.6rem; display:grid; gap:1.4rem; }
   #rSong { font-size:max(2.8rem,15px); font-weight:700; } .pts { font-size:9.6rem; line-height:1; font-variant-numeric:tabular-nums; } .pts small { font-size:.4em; }
   #rNew { font-size:max(3.4rem,17px); line-height:1.25; color:var(--hot); } #rNew.vs { font-family:var(--given); font-weight:800; font-size:max(2.8rem,16px); color:var(--ink); } #rNew:empty { display:none; }
   #rTable { display:grid; gap:.9rem; margin-top:.6rem; } #rTable li { display:grid; grid-template-columns:17rem minmax(0,1fr) 8rem; gap:2rem; align-items:center; font:400 max(2.7rem,15px)/1.2 var(--title); } #rTable em { font-style:normal; text-align:right; font-variant-numeric:tabular-nums; } #rTable u { display:block; height:1.4rem; border-radius:9rem; background:var(--board); box-shadow:inset .1rem .2rem .3rem #221a332b; overflow:hidden; } #rTable u::after { content:""; display:block; height:100%; border-radius:9rem; background:var(--c); width:var(--w); }
@@ -164,25 +167,25 @@
   }
   #card.gone { opacity:0; transition:opacity var(--scene) var(--ease); }
 
-  @media (max-width:1000px) { #setBody { grid-template-columns:minmax(0,1fr); } #setBody section:first-child { grid-row:auto; } #settings .sheet { width:min(122rem,100%); } }
+  @media (max-width:1180px) { #setBody { grid-template-columns:minmax(0,1fr); } #setBody section:first-child { grid-row:auto; } #settings .sheet { width:min(122rem,100%); } }
   /* 세로 화면(휴대폰) */
   @media (max-aspect-ratio:1/1) {
     html { font-size:clamp(6.2px,min(100vw / 62,100vh / 108),12px); }
     #menu { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:0; padding:0 1.2rem max(1.2rem,env(safe-area-inset-bottom)); } h1 { font-size:4.4rem; left:2.2rem; top:2.6rem; }
-    .stage { height:auto; padding:9rem 0 1rem; gap:.8rem; } .plate { width:min(78vw,34vh); } #now { min-height:0; } #now .tag { padding:.8rem 2.4rem 1rem; } #nowName { font-size:3.8rem; } #go { font-size:clamp(17px,3.4rem,40px); width:24%; height:24%; }
+    .stage { height:auto; padding:9rem 0 1rem; gap:.8rem; } .plate { width:min(78vw,34*var(--h)); } #now { min-height:0; } #now .tag { padding:.8rem 2.4rem 1rem; } #nowName { font-size:3.8rem; } #go { font-size:clamp(17px,3.4rem,40px); width:24%; height:24%; }
     .panel { align-self:stretch; max-height:none; margin:0; padding:1.2rem 1.8rem 1.4rem; gap:1rem; } .song { grid-template-columns:6.6rem minmax(0,1fr) auto auto; gap:0 1.4rem; min-height:8.6rem; } .song svg.art { width:6.6rem; height:6.6rem; } .tabs button { font-size:max(2.4rem,15px); }
     .foot { gap:1.4rem; } .foot .diff button { font-size:max(2.2rem,15px); padding:0 .4rem; } .switch { font-size:max(2rem,13px); gap:.8rem; }
     #corner { top:1.6rem; right:1.4rem; gap:.8rem; } #corner #full,#corner #gear span { display:none; } #back { left:1.4rem; top:1.8rem; }
     #pause { align-items:end; justify-items:center; padding:1.6rem 1.6rem max(1.6rem,env(safe-area-inset-bottom)); } #pause .sheet { gap:1.2rem; padding:2.2rem; } #settings { padding:1.2rem; } .opt { grid-template-columns:minmax(0,1fr); gap:.6rem; } .opt small { grid-column:1; margin:0; } #settings header,#setBody { padding-left:2rem; padding-right:2rem; } .picks button { padding:0 .2rem; font-size:max(1.9rem,12.5px); }
-    #result { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:0; padding:0 1.2rem max(1.2rem,env(safe-area-inset-bottom)); } #result .stage { height:auto; padding:2rem 0 1rem; } #result .plate { width:min(84vw,38vh); } #rSheet { align-self:end; max-height:100%; padding:2rem 2.2rem 2.4rem; gap:1rem; } .pts { font-size:6.4rem; } #rTable li { grid-template-columns:13rem minmax(0,1fr) 5rem; gap:1.2rem; } #rBars { height:4.6rem; }
+    #result { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:0; padding:0 1.2rem max(1.2rem,env(safe-area-inset-bottom)); } #result .stage { height:auto; padding:2rem 0 1rem; } #result .plate { width:min(84vw,38*var(--h),max(20*var(--h),100*var(--h) - 70.5rem)); } #rSheet { align-self:end; max-height:100%; padding:2rem 2.2rem 2.4rem; gap:1rem; } .pts { font-size:6.4rem; } #rTable li { grid-template-columns:13rem minmax(0,1fr) 5rem; gap:1.2rem; } #rBars { height:4.6rem; }
     #card { left:0; right:0; top:9.6rem; bottom:auto; width:max-content; margin:auto; padding:1rem 2.6rem 1.2rem; text-align:center; } #card b { font-size:4rem; } #end { left:1.2rem; right:1.2rem; top:auto; bottom:1.2rem; text-align:center; } #syncRows .row { min-width:100%; } #title { padding-bottom:6vh; } #titleLine,#title .soft { color:var(--ink); text-shadow:0 0 1rem #fffdfa,0 0 2.6rem #fffdfa,0 0 .3rem #fffdfa; } #doneRow .wide { padding-left:.4rem; padding-right:.4rem; font-size:max(2.2rem,14.5px); white-space:nowrap; }
   }
   /* 네모에 가까운 창: 무대가 더 넓게 보여서 발치 조명이 올라온다 */
   @media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2) { #title { padding-bottom:19vh; gap:1.4rem; } }
   /* 낮고 넓은 화면(가로로 눕힌 휴대폰) */
-  @media (max-height:520px) and (min-aspect-ratio:1/1) { .stage { padding:7rem 0 1rem; gap:.6rem; } .plate { width:min(100%,100vh - 20rem); } #now { min-height:0; } #now .tag { padding:.5rem 2rem .7rem; } #nowName { font-size:3rem; } #nowBest { display:none; } .panel { margin-top:max(7.4rem,64px); max-height:calc(100% - max(8.4rem,72px)); padding:1rem 2rem 1.2rem; gap:.8rem; } .keys { display:none; }
+  @media (max-height:520px) and (min-aspect-ratio:1/1) { .stage { padding:7rem 0 1rem; gap:.6rem; } .plate { width:min(100%,100*var(--h) - 20rem); } #now { min-height:0; } #now .tag { padding:.5rem 2rem .7rem; } #nowName { font-size:3rem; } #nowBest { display:none; } #go { width:24%; height:24%; font-size:clamp(15px,2.8rem,40px); } #sharedTop:has(> :not([hidden])) ~ #list { flex:none; overflow:visible; } .panel { margin-top:max(7.4rem,64px); max-height:calc(100% - max(8.4rem,72px)); padding:1rem 2rem 1.2rem; gap:.8rem; } .keys { display:none; }
     #title { padding-bottom:4vh; gap:.8rem; } #title .soft { display:none; } #pause { align-items:end; padding:1.4rem max(2rem,env(safe-area-inset-right)) 1.4rem; } #pause .sheet { grid-template-columns:1fr 1fr; width:min(84rem,60vw); gap:1rem 1.4rem; padding:1.6rem 2.4rem 1.8rem; } #pause h2,#pause p { grid-column:1/-1; }
-    #rHist { display:none; } #rSheet { gap:.8rem; padding:1.6rem 2.4rem 1.8rem; } .pts { font-size:5.4rem; }
+    #rHist { display:none; } #rSheet { gap:.4rem; padding:1.2rem 2.4rem 1.4rem; max-height:calc(100*var(--h) - 2rem); } .pts { font-size:5.4rem; }
     #syncBox { width:min(132rem,100vw - 2rem); grid-template-columns:auto minmax(0,1fr); align-items:center; gap:1rem 2.4rem; padding:1.4rem 2.4rem 1.6rem; } #syncMsg { text-align:left; } #syncRows { grid-column:1/-1; } #syncBox:not(.check) > .row { grid-column:1/-1; }
     #menu { grid-template-columns:minmax(0,1fr) 54vw; } #result { grid-template-columns:minmax(0,1fr) 52vw; } #syncMsg { min-height:0; } }
 </style>
@@ -201,7 +204,7 @@
 
 <section id="title" hidden>
   <p id="titleLine" data-en="Every lap adds a layer">한 바퀴마다 한 겹씩</p>
-  <button id="enter" class="dark" data-en="Press any key">아무 키나 누르세요</button>
+  <button id="enter" class="dark" data-en="Press any key" data-tap="화면을 누르세요|Tap to start">아무 키나 누르세요</button>
   <p class="soft" data-en="Best with headphones">이어폰을 쓰면 더 좋아요</p>
 </section>
 
@@ -246,7 +249,7 @@
       <ul id="shapes"></ul>
       <h3 data-en="Does the ball feel apart from the sound?">공과 소리가 어긋나 보이나요?</h3>
       <div class="row"><button id="tap" class="wide" data-en="Sync test">싱크 테스트</button></div>
-      <p class="soft" data-en="Do this once, and again when you switch headphones or screens.">한 번 해 두면 좋고, 이어폰이나 화면을 바꿨을 때도 다시 해보세요.</p>
+      <p class="soft" data-en="Do it again when you switch headphones or screens.">이어폰이나 화면이 바뀌면 다시 해 보세요.</p>
     </div>
   </div>
 </main>
@@ -276,7 +279,7 @@
     <button id="pAgain" data-en="Start over">처음부터</button>
     <button id="pSet" data-en="Settings">설정</button>
     <button id="pMenu" data-en="Menu">메뉴</button>
-    <p class="soft" data-en="Any key picks up three beats back. Esc goes to the menu.">아무 키나 누르면 세 박 앞에서 이어져요. Esc는 메뉴예요.</p>
+    <p class="soft" data-en="Any key picks up three beats back. Esc goes to the menu." data-tap="세 박 앞에서 이어져요|Picks up three beats back">아무 키나 누르면 세 박 앞에서 이어져요. Esc는 메뉴예요.</p>
   </div>
 </section>
 
@@ -620,17 +623,19 @@ const median = a => { const b = [...a].sort((x,y)=>x-y); return b.length ? (b[b.
      들리는 소리의 시각(초) = 화면 시각(ms)/1000 + Clock.off */
 let ac = null;
 const Clock = {
-  off:null, last:0, seen:0, floor:0, first:0, count:0, same:0, jumps:0, rough:0, under:0, drops:0, exact:true, sure:false, slept:false, ring:[0,0,0], top:null,
-  reset() { this.off = this.top = null; this.count = this.same = this.last = this.rough = 0; this.sure = false; this.floor = performance.now(); },
+  off:null, last:0, seen:0, floor:0, first:0, count:0, same:0, jumps:0, rough:0, under:0, drops:0, exact:true, blind:null, from:0, moved:0, sure:false, slept:false, ring:[0,0,0], top:null,
+  reset() { this.off = this.top = null; this.count = this.same = this.last = this.rough = 0; this.sure = false; this.floor = performance.now(); this.from = ac ? ac.currentTime : 0; this.moved = 0; },
   tick() {
     if (!ac || ac.state!=='running') { this.slept = true; return; } if (this.slept) { this.slept = false; this.reset(); }
     const now = performance.now(), ts = ac.getOutputTimestamp ? ac.getOutputTimestamp() : null, u = underruns(); let off, at;
     if (u!==this.under) { if (this.sure && now-this.first>1500 && u>this.under) this.drops += u-this.under; this.under = u; }      // 소리가 끊긴 횟수. 장치가 켜지는 동안의 것은 세지 않는다
+    if (!this.moved && ac.currentTime!==this.from) this.moved = now;      // 소리 장치가 실제로 돌기 시작한 때. running 이라고 해도 바쁜 컴퓨터에서는 몇 초 뒤에야 돈다
     if (ts && ts.performanceTime>0 && ts.contextTime>0 && Math.abs(ac.currentTime-ts.contextTime)<2) {
       at = ts.performanceTime; if (at===this.last || at<this.floor) return;      // 새 시각표가 아니거나, 멈춰 있던 동안의 옛 시각표
-      off = ts.contextTime-at/1000; this.exact = true;
-    } else if (ts && now-(this.count&&this.exact ? this.seen : this.floor)<1000) return;      // 시각표를 주는 기기인데 막 켜지는 중이거나 잠깐 비었다. 가던 흐름을 그대로 잇는다
+      off = ts.contextTime-at/1000; this.exact = true; this.blind = false;
+    } else if (ts && !this.blind && (this.count ? now-(this.exact ? this.seen : this.floor)<1000 : !this.moved || now-this.moved<1000)) return;      // 막 켜지는 중이거나 잠깐 비었다. 가던 흐름을 그대로 잇는다
     else {        // 시각표가 없는 브라우저: 계단식으로 오르는 currentTime 의 윗선을 따라간다
+      if (ts && !this.count && this.blind===null) this.blind = true;      // 소리는 나가는데 1초가 지나도 시각표가 없다. 주지 않는 기기로 보고 다음부터는 기다리지 않는다
       const o = ac.currentTime-now/1000, dt = Math.min(.25,(now-this.last)/1000);
       this.top = this.top===null || o>this.top || this.top-o>.08 ? o : this.top-dt*.0004; at = now; off = this.top-(ac.outputLatency||ac.baseLatency||0); this.exact = false;
     }
@@ -648,8 +653,8 @@ const Clock = {
     else this.off += e*ease;
   },
   at(p) { return p/1000+(this.off ?? (ac.currentTime-performance.now()/1000-(ac.outputLatency||ac.baseLatency||0))); },
-  async ready() {      // 장치가 켜질 때까지 3초, 첫 시각표가 온 뒤에는 0.7초까지 기다린다. 이미 돌고 있으면 바로 끝난다
-    const from = performance.now(); for (this.tick(); !this.sure; this.tick()) { if (performance.now()>(this.count ? Math.max(from,this.first)+700 : from+3000)) break; await new Promise(r=>setTimeout(r,8)); }
+  async ready() {      // 장치가 켜질 때까지 5초, 첫 시각표가 온 뒤에는 0.7초까지 기다린다. 이미 돌고 있으면 바로 끝난다
+    const from = performance.now(); for (this.tick(); !this.sure; this.tick()) { if (performance.now()>(this.count ? Math.max(from,this.first)+700 : from+5000)) break; await new Promise(r=>setTimeout(r,8)); }
   }
 };
 
@@ -683,6 +688,7 @@ function initAudio(mode) {
   if (ac) return;
   audioMode = mode||wantedMode();
   ac = new (window.AudioContext||window.webkitAudioContext)({latencyHint:LATENCY[audioMode]});
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}      // 아이폰은 무음 스위치가 켜져 있으면 웹의 소리를 막는다. 게임 소리는 내 달라고 알린다
   const mine = ac; ac.onstatechange = () => { if (mine===ac && ac.state!=='running' && ac.state!=='closed' && S && !S.paused && Screen.mode==='play') pause(); };      // 전화가 오는 등 소리 장치가 멎으면 곡도 함께 멈춘다
   Out.master = ac.createGain(); Out.master.gain.value = VOLUME.main; Out.master.connect(ac.destination);
   Out.ui = ac.createGain(); Out.ui.gain.value = VOLUME.ui; Out.ui.connect(Out.master);
@@ -2512,7 +2518,8 @@ const Settings = {
         if (o.picks) { const d = document.createElement('div'); d.className = 'picks'; d.setAttribute('role','group'); d.setAttribute('aria-label',o.name); const show = () => [...d.children].forEach((b,i)=>b.setAttribute('aria-pressed',settings[o.k]===o.picks[i][0]));
           d.append(...o.picks.map(([v,label])=>{ const b = document.createElement('button'); b.textContent = label; b.onclick = () => { settings[o.k] = v; saveSettings(); show(); applySettings(o.k); blip('move'); this.say(); }; return b; })); show(); row.append(d); }
         else if (o.range) { const d = document.createElement('div'), r = document.createElement('input'), out = document.createElement('output'), [a,z,by] = o.range; d.className = 'row'; r.type = 'range'; r.min = a; r.max = z; r.step = by; r.value = settings[o.k]; r.setAttribute('aria-label',o.name);
-          const show = () => { out.value = o.show(+r.value); r.style.setProperty('--at',(r.value-a)/(z-a)*100+'%'); }; r.oninput = () => { settings[o.k] = Math.round(r.value*100)/100; show(); applySettings(o.k); }; r.onchange = () => { saveSettings(); if (o.k==='tap'||o.k==='ui'||o.k==='main') blip('pick'); }; show(); d.append(r,out); row.append(d); }
+          const show = () => { out.value = o.show(+r.value); r.style.setProperty('--at',(r.value-a)/(z-a)*100+'%'); }; r.oninput = () => { settings[o.k] = Math.round(r.value*100)/100; show(); applySettings(o.k); }; r.onchange = () => { saveSettings(); if (o.k==='tap'||o.k==='ui'||o.k==='main') blip('pick'); }; show(); d.append(r,out); row.append(d);
+          let held = r.value; r.onpointerdown = () => { held = r.value; }; r.onpointercancel = () => { r.value = held; r.oninput(); saveSettings(); }; }      // 목록을 밀려던 손가락이 막대를 건드렸으면 되돌린다
         else if (o.step) { const d = document.createElement('div'), out = document.createElement('output'); d.className = 'row'; const show = () => out.value = signed(o.get()); this.notes.push(show); const mk = n => { const b = document.createElement('button'); b.textContent = (n>0?'+':'−')+Math.abs(n); b.setAttribute('aria-label',`${o.name} ${n>0?'+':'−'}${Math.abs(n)}ms`); b.onclick = () => { o.set(o.get()+n); show(); }; return b; }; out.className = 'wide'; out.style.textAlign = 'center'; d.append(mk(-5),mk(-1),out,mk(1),mk(5)); show(); row.append(d); }
         else { const d = document.createElement('div'), b = document.createElement('button'); d.className = 'row'; b.className = 'wide'; b.textContent = o.label; b.onclick = o.act; d.append(b); row.append(d); }
         if (o.note) row.append(small); box.append(row);
@@ -2673,10 +2680,12 @@ function tipFor(t) {
 }
 
 /* ===== 입력 ===== */
-function unlock() { if (ac?.state==='running') return; initAudio(); ac.resume().then(()=>{ if (Screen.mode==='menu' && !Preview.s) choosePreview(); }); }      // 브라우저는 첫 누름 뒤에야 소리를 허락한다
-addEventListener('pointerdown',unlock,{capture:true}); addEventListener('keydown',unlock,{capture:true});
+function unlock() { if (ac?.state==='running') return; initAudio(); ac.resume().then(()=>{ if (Screen.mode==='menu' && !Preview.s) choosePreview(); }); }      // 브라우저는 첫 누름 뒤에야 소리를 허락한다. 터치는 손을 뗄 때 허락하는 브라우저가 있어 click 에도 건다
+const knob = e => e?.closest?.('label') || e?.closest?.('button,input,a') || null; let pressed = null;
+addEventListener('pointerdown', e => { pressed = e.target; unlock(); }, {capture:true}); addEventListener('keydown',unlock,{capture:true});
+addEventListener('click', e => { unlock(); setTimeout(()=>{ pressed = null; }); if (e.detail && pressed?.isConnected && knob(e.target)!==knob(pressed)) { e.preventDefault(); e.stopPropagation(); } }, {capture:true});      // 누르고 있는 사이에 화면이 바뀌면 손을 뗄 때 새로 나타난 단추가 눌린다. 손을 댄 단추가 아니면 없던 일로 한다
 const enter = () => { if (Screen.mode!=='title') return; initAudio(); ac.resume().then(()=>blip('go')); toMenu(); };
-cv.addEventListener('pointerdown', e => { if (Screen.mode==='title') return enter(); input(e.timeStamp); });
+cv.onclick = enter; cv.addEventListener('pointerdown', e => { if (Screen.mode!=='title') input(e.timeStamp); });
 addEventListener('keydown', e => {
   const el = e.target, name = el.tagName, open = !$('settings').hidden;
   if (open) { if (e.code==='Escape') { e.preventDefault(); Settings.close(); } return; }
@@ -2714,9 +2723,9 @@ $('rNext').onclick = () => { const i = SONGS.indexOf(S.song.info); guest = null;
 $('play').onclick = () => start(false); $('demo').onclick = () => start(true);
 $('again').onclick = () => start(false,S.song); $('back').onclick = () => { if (Screen.mode==='play' && S && !S.ended && !S.make?.done) pause(); else { blip('back'); toMenu(); } };
 $('pGo').onclick = () => resume(); $('pMenu').onclick = () => toMenu(); $('pSet').onclick = () => Settings.open(); $('pAgain').onclick = () => S.game ? again() : start(S.auto,S.song);
-$('gear').onclick = () => Settings.open(); $('setClose').onclick = () => Settings.close(); $('settings').onpointerdown = e => { if (e.target===$('settings')) Settings.close(); };
+$('gear').onclick = () => Settings.open(); $('setClose').onclick = () => Settings.close(); $('settings').onclick = e => { if (e.target===$('settings') && pressed===e.target) Settings.close(); };
 $('lang').onclick = () => { setLang(lang==='ko'?'en':'ko'); store.set('lang',lang); if (Screen.mode==='menu') toMenu(); };
-$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});
+$('full').hidden = !document.fullscreenEnabled; $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});
 for (const k of ['Songs','Make','Learn']) $('tab'+k).onclick = () => { blip('move'); Screen.tab(k); };
 document.querySelector('.tabs').onkeydown = e => { const a = ['Songs','Make','Learn'], i = a.findIndex(k=>$('tab'+k)===e.target); if (i<0 || e.code!=='ArrowLeft'&&e.code!=='ArrowRight') return; e.preventDefault(); e.stopPropagation(); const k = a[(i+(e.code==='ArrowRight'?1:2))%3]; Screen.tab(k); $('tab'+k).focus(); };
 calmQuery.addEventListener?.('change',()=>applySettings('calm'));
@@ -2751,6 +2760,7 @@ function warmUp() {      // 드라이버는 처음 쓰는 순간에 마저 준�
 
 /* 종이결: HTML 쪽 카드에도 같은 결을 깐다 */
 { const c = document.createElement('canvas'), g = c.getContext('2d'), r = seeded(5); c.width = c.height = 220; for (let i=0;i<520;i++) { const x = r()*220, y = r()*220, a = r()*TAU, l = 4+r()*12; g.strokeStyle = r()<.5?'#7a5a3010':'#ffffff66'; g.lineWidth = .8; for (const ox of [-220,0,220]) for (const oy of [-220,0,220]) { g.beginPath(); g.moveTo(x+ox,y+oy); g.quadraticCurveTo(x+ox+Math.cos(a+.4)*l*.5,y+oy+Math.sin(a+.4)*l*.5,x+ox+Math.cos(a)*l,y+oy+Math.sin(a)*l); g.stroke(); } } document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`); }
+if (matchMedia('(hover:none)').matches) document.querySelectorAll('[data-tap]').forEach(e => { [e.textContent,e.dataset.en] = e.dataset.tap.split('|'); });      // 키보드가 없는 기기의 문구
 setLang(store.get('lang',/^ko/i.test(navigator.language)?'ko':'en'));   // 처음에는 기기 언어를 따른다
 Screen.tab('Songs'); drawList();
 if (openGL()) {
