@@ -233,7 +233,7 @@ function customSong(layers,name) {
 const songOf = p => p.song || customSong(p.layers,p.name);
 
 /* ===== 플레이 모드의 곡 =====
-   한 줄 = 한 바퀴. 첫 글자는 악기, 뒤의 16글자는 16칸이다.
+   한 줄 = 한 바퀴. 첫 글자는 악기, 그 뒤 16글자는 16칸, 마지막 두 묶음은 쉬움과 보통에서 칠 칸(0~f). 어려움은 소리 나는 칸을 다 친다.
      D 드럼  k 쿵  s 짝        H 하이햇  x 닫힘  o 열림
      B 베이스  0 근음  5 5도  1 옥타브 위      C 화음  a 아래  b 위
      L 멜로디  0~b 음계의 몇 번째 음
@@ -241,182 +241,191 @@ const songOf = p => p.song || customSong(p.layers,p.name);
    친 바퀴는 새겨져서 같은 악기를 다시 칠 때까지 되풀이된다. !DH 를 앞에 붙이면 그 악기들이 빠진다.
    per: 한 바퀴에 화음이 몇 번 바뀌는지(없으면 1)   scale: 멜로디 0~e 가 가리키는 음(없으면 PENTA)
    phrase: 멜로디 한 가락이 몇 바퀴인지. 되풀이될 때도 제 순서에만 나오고, round 면 새 가락을 치는 동안 앞 가락이 깔린다(돌림노래)
-   채보는 어려움 기준으로 쓴다. 쉬움과 보통은 센박 위주로 골라내고, 나머지는 자동으로 연주된다. */
+   칠 칸을 고르는 규칙: 고르지 않은 칸은 저절로 연주되므로, 센 칸(0 4 8 c)이 울리는데 바로 옆 약한 칸을 치게 하면 박자가 어긋나 보인다.
+   첫 칸이 울리면 꼭 치고(여는 하이햇 o 만 치는 바퀴는 예외), 앞 바퀴와 같은 모양은 피한다. 쉬움은 짝수 칸만, 0.24초보다 촘촘하지 않게. 보통의 홀수 칸은 앞 칸과 3칸 간격일 때만 */
 const SONGS = [
   { id:'first', name:'첫 바퀴', en:'First Lap', mood:'맑은 신스', moodEn:'Clear synths', bpm:100, key:0, level:1, bg:'#e6e0f7', chords:[[48,4],[45,3],[41,4],[43,4]],
     kit:{lead:'triangle',bass:'triangle',cut:900,stab:'triangle'}, chart:`
-    D k...s...k...s...
-    B 0...0...0...1...
-    H ..x...x...x...x.
-    D k...s..kk...s...
-    C a.....b.a.....b.
-    L 5...4...2...4...
-    L 5...7...5.4.2...
-    B 0..0..1.0..0..1.
-    !DB L 2.4.5...7...5...
-    L 7...5.4.5...2...
-    D k...s...k..ks...
-    B 0...1.0.0...1...
-    H x.x.x.x.x.x.x.x.
-    C a..b..a...b..a..
-    L 5.5.7.5.4.2.4...
-    L 7...8...9.......` },
+    D k...s...k...s... 048c 048c
+    B 0.....0.0..01... 08c 068c
+    H ..x...x...x...x. 26a 26ae
+    D k...s.k...k.s..k 06a 046ac
+    C a.....b...a.b... 06c 06ac
+    L 5...4.5.8....... 048 0468
+    L ....5.6.a...8.6. 48c 468ce
+    B 0..0..1..00.1... 06ac 036ac
+    L 3.4.6.....5.4... 04c 024ac
+    L ..5..68.....6.5. 26c 26ce
+    D k...s...k.k.s.ss 08a 048ace
+    B 0.....0.1...0.5. 068 068ce
+    H x.x.x.o.x.xxx.o. 046c 02468ace
+    C a..b..a...b..a.. 06a 036ad
+    L 5.6.a..a8.6..... 048a 0248a
+    L 4..7..9......... 06 036` },
   { id:'alley', name:'골목 산책', en:'Backstreet Stroll', mood:'느긋한 로파이', moodEn:'Laid-back lo-fi', bpm:88, key:-2, level:2, bg:'#f3e3c3', chords:[[41,4],[40,3],[38,3],[48,4]],
     kit:{lead:'sine',bass:'sine',cut:700,stab:'triangle'}, chart:`
-    D k...s..k..k.s...
-    H x.x.x.x.x.x.x.x.
-    B 0.....0.1.....5.
-    C ..a.....b...a...
-    L 7..5..4.5.......
-    L 4..5..7.8..7....
-    D k..ks.....k.s..k
-    B 0..0....5..1....
-    !DH C a.....b...a.....
-    L 9..8..7..5..4.5.
-    L 7.....5.4.2.....
-    D k...s..k.kk.s...
-    H x.xx..x.x.xx..x.
-    B 0..5..1.0...5.1.
-    L 5.7.8...7.5.4...
-    L 5.......2.......` },
+    D k...s..k..k.s..k 04c 047ac
+    H ..x.x.x...x.x.xx 46ce 246ace
+    B 0...5..0..1..15. 04ae 047ae
+    C ..a..a..b..ba... 28c 258c
+    L 7..5..4.5....... 068 0368
+    L ....4.5.7...8.7. 48c 468ce
+    D k..ks.....k.s..k 04a 04ac
+    B 0..0..5..51...5. 06a 036a
+    !DH C a..a..b..b..a.b. 06c 0369c
+    L 9.....8.7.4...3. 068 068ae
+    L ....7.5.4.2..1.. 48a 468ad
+    D k.k.s.k...k.s.ss 024c 0246ace
+    H x.xx..x.x.xx..x. 068e 0268ae
+    B 0.0...1...0.5.1. 026c 026ace
+    L 5.7.8..87.5.4.2. 0248 0248ace
+    L 5..5..4.3....... 08 068` },
   { id:'neon', name:'네온 빗길', en:'Neon Rain', mood:'달리는 하우스', moodEn:'Driving house', bpm:124, key:2, level:3, bg:'#cfe6f5', chords:[[45,3],[41,4],[48,4],[43,4]],
     kit:{lead:'sawtooth',bass:'sawtooth',cut:800,stab:'sawtooth'}, chart:`
-    D k...k...k...k...
-    H ..o...o...o...o.
-    D k...s...k...s...
-    B ..0...0...0...1.
-    B 0.0..0.01.0..0.0
-    C a..a..a...b.b...
-    H x.xxx.xxx.xxx.xx
-    L 5..7..8...7.5...
-    L 5..7..9..8..7...
-    C a..b..a..b..a.b.
-    L 8.7.5.7.8...5...
-    D k..ks..k..k.s...
-    !DHB L 2...4...5...7...
-    L 7.5.7.8.9.......
-    C a...b...a...b...
-    D s.s.s.s.ssssssss
-    B 0..0..0.1..1..1.
-    D k...s..kk..ks...
-    H x.xxx.xxx.xxx.xx
-    L 9..8..7.9..8..7.
-    L 5.7.8.7.9.8.7.5.
-    C a..a..b..b..a.b.
-    L 9.9.8.8.7.7.5.5.
-    L a...9...8.......` },
+    D k...k...k...k... 048c 048c
+    H ..o...o...o..xo. 26a 26ae
+    D k...s...k.k.s..k 048 048ac
+    B ..0..00...0.1.0. 26ac 26ace
+    B 0..0..0..01.0..0 06a 036ac
+    C ..a.a..a..b..ba. 4ae 47ae
+    H x.oxx.oxx.oxx.ox 26ae 02468ace
+    L ....5.7.9..98.7. 48c 468ce
+    L 5..7..8....87.5. 06c 036ce
+    C a..ab.a..ab..ba. 04ae 046ae
+    L ..9..98...6.88.. 26c 26ac
+    D k..ks.k...k.s... 046c 046ac
+    !DHB L 5.....8.....6... 06c 06c
+    L 6..6..5...66..8. 06ae 036ae
+    C ..a.a..a..b..b.. 4a 47ad
+    D s...s.s.s.s.ssss 048c 0468ace
+    B 0..0..00..1..11. 06a 036ae
+    D k..ks.k..kk.s.ks 04ae 046ace
+    H xxo.xxo.xxo.xxo. 26a 0268ae
+    L 9..8..7...8..9.. 06a 036ad
+    L 5.7.8..8..9.8... 04ac 024ac
+    C a..a..b...a..ab. 06ae 036ae
+    L ..9.9...8..87.7. 248c 248ce
+    L 8..8..7.9....... 068 068` },
   { id:'carousel', name:'폭주 회전목마', en:'Runaway Carousel', mood:'정신없는 칩튠', moodEn:'Frantic chiptune', bpm:140, key:0, level:4, bg:'#ffd8c4', chords:[[45,3],[43,4],[41,4],[43,4]],
     kit:{lead:'square',bass:'square',cut:1100,stab:'square'}, chart:`
-    D k...s...k.k.s...
-    B 0.0.1.0.0.0.1.0.
-    H x.x.x.x.x.x.x.x.
-    L 5.7.8.7.5.4.2.4.
-    L 5.7.8.9.a...8...
-    D k.k.s..k.kk.s...
-    C a..b..a..b..a.b.
-    L 9.8.7.8.9..8..7.
-    B 0..01.0.0..01.1.
-    L 5578..87..75..4.
-    D k..ks..kk..ks.ss
-    L a.9.8.7.8.7.5.4.
-    !DBH C a...a...b...b...
-    L 2...5...4...7...
-    L 5.7.5.8.5.9.5.a.
-    D s...s...s.s.ssss
-    B 0.010.010.010.01
-    H xx.xxx.xxx.xxx.x
-    D k.kks..kk.kks...
-    L 8..8..7.7..5..4.
-    L a..9..8.9..8..7.
-    C ab..ab..ab..ab..
-    L 5.57.78.87.75.5.
-    L 9.98.87.75.54.4.
-    D k.kks.kkk.kks.ss
-    B 0.1.0.1.0.1.0.11
-    L 5789..9875..789a
-    L a.......5.......` },
+    D k...s...k.k.s... 048c 048ac
+    B 0.1.1.0.1.1.0.1. 06c 02468ace
+    H ..xxo...xxo..xo. 4ae 248ae
+    L ....7.8.9..98.7. 48c 468ce
+    L 5.7.8..8..a..... 04a 0247a
+    D k.k.s.kk..k.s.kk 06a 0246ace
+    C a..b..a..b..a..b 06c 0369c
+    L 9..9..8.7...5.7. 08c 068ce
+    B 0..00.1..00..01. 04ae 046ae
+    L ..7..79..9..8.77 26c 269ce
+    D k..ks.k...k.s.ss 06a 046ace
+    L 9..98.7...8.9... 04c 046ac
+    !DBH C a.....a.b...a.b. 08c 068ce
+    L 7..7..4...2..... 06a 06a
+    L ..5..56..68..8a. 26a 26ae
+    D s...s.s.s.s.ssss 048c 0468ace
+    B 0.00..11..00..1. 06ae 026ae
+    H xxo.xxo.xxo.xxo. 26a 0268ae
+    D k.k.s.k..kk.s.kk 04ae 0246ace
+    L ..9..97..9..7.9. 26c 269ce
+    L a..a..8.9..98.9. 08c 068ce
+    C ab..a.ab..ab..a. 04a 046ae
+    L 5.6.8.8.a.a.8.8. 048c 02468ace
+    L 999...77....999. 06c 026ce
+    D k.kks.k..kk.s.kk 06a 0246ace
+    B 0.1.0.1.0.1.0.11 04c 02468ace
+    L 5789..9a....789a 06c 026ce
+    L 9..8..7.4....... 08 0368` },
   // 파헬벨(1653~1706)의 캐논 라장조. 원곡의 베이스 진행과 가락 세 토막을 직접 옮기고 편곡했다. 원곡의 4분음표가 여기서는 반 바퀴
   { id:'canon', name:'캐논', en:'Canon in D', mood:'파헬벨 클래식', moodEn:'Pachelbel, classical', bpm:124, key:0, level:3, bg:'#d6ecd6', vol:.8, per:2, phrase:4, round:true,
     chords:[[50,4],[45,4],[47,3],[42,3],[43,4],[38,4],[43,4],[45,4]], scale:[62,64,66,67,69,71,73,74,76,78,79,81,83,85,86],
     kit:{lead:'triangle',bass:'triangle',cut:900,stab:'triangle'}, chart:`
-    B 0...1...0...1...
-    C a...b...a...b...
-    H ..x...x...x...x.
-    D k...s...k...s...
-    L 9...7...8...6...
-    L 7...5...6...4...
-    L 5...3...4...2...
-    L 5...3...6...4...
-    B 0..1..0.0..1..0.
-    H x.x.x.x.x.x.x.x.
-    C a..b..a.a..b..a.
-    D k...s..kk...s...
-    L 7.6.7.0.6.4.1.2.
-    L 0.7.6.5.6.9.b.c.
-    L a.9.8.a.9.8.7.6.
-    L 5.4.3.2.1.3.2.1.
-    L b.9ab.9ab456789a
-    L 9.789.2345434234
-    L 3.543.2121012345
-    L 3.545.67456789ab
-    D k.k.s..kk.k.s...
-    B 0.1.0.1.0.1.0.1.
-    H x.xxx.xxx.xxx.xx
-    C a..b..a.a..b..a.
-    L 7...............` },
+    B 0...1...0...1... 048c 048c
+    C a..a..b...a..ab. 06ae 06ae
+    H ..x..xx...x..xx. 26a 26ae
+    D k.....k.s...k..k 06c 068c
+    L 9...7...8.....6. 048 048e
+    L 7..7..5...6..64. 06ae 06ae
+    L ....3.5.4..4..2. 48e 468be
+    L ....3.5.6...4.6. 48c 468ce
+    B 0..0..1...0..1.. 06a 036ad
+    H x.xx..x...xx..x. 06ae 026ae
+    C ..a..ab...a.b.b. 26ac 26ace
+    D k..ks.k..kk.s.ss 06c 046ace
+    L 9..7..4...6..8.. 06a 036ad
+    L 7...5.7.9...6... 068c 0468c
+    L ..a.7...b.9...7. 48e 248ae
+    L ..a..9c..cb..... 26a 26a
+    L b.9ab.9ab456789a 048c 02468c
+    L 9.789...2.4.6.8. 048 0248ace
+    L 3.543.2...0.2.4. 06c 0246ace
+    L 3.545.67456789ab 04c 0468ace
+    D k..ks.k...k.s.kk 04a 046ace
+    B 0.1...1.0...0.1. 068c 0268ce
+    H ..oxx.ox..oxx.ox 26a 246ace
+    C a..b..a..ba..b.. 06a 036ad
+    L 9.8.7........... 04 024` },
   { id:'garage', name:'한밤의 차고', en:'Midnight Garage', mood:'일렉기타와 드럼', moodEn:'Electric guitar and drums', bpm:144, key:0, level:4, bg:'#ffdf80', vol:.65, phrase:4,
     chords:[[40,3],[43,4],[38,4],[45,4]], scale:[64,67,69,71,74,76,78,79,81,83,86,88], names:{3:{name:'기타',en:'Guitar'},4:{name:'기타 솔로',en:'Guitar solo'}},
     kit:{rock:true,lead:'sawtooth',bass:'sawtooth',cut:700,stab:'sawtooth'}, chart:`
-    C a.....m.a.m.a...
-    D c...s...k...s...
-    B 0.0.0.0.0.0.0.0.
-    D k..ks...k.k.s...
-    L 5...7...9.7.5...
-    L 4...3...4.......
-    L 6...4...6.8.6...
-    L 5...3...2.......
-    C a.mma.mma.mma.mm
-    H x.x.x.x.x.x.x.x.
-    D k...s.k.k.s.tttu
-    D c.k.s..kk.k.s...
-    L b...a.9.7...5...
-    L 9...a...9.7.....
-    L 8.8.6.8.a...8...
-    L 8.9.b...8.......
-    !DBHL C a.......a.......
-    D k.......s.......
-    D k...k...s.s.s.s.
-    D k.s.s.ssssssttuu
-    D c...s.k.k.k.s...
-    B 0.0.0.1.0.0.0.5.
-    C a.mma.mma.a.m.a.
-    H o.x.o.x.o.x.o.x.
-    L 5.7.8.9.b.9.8.7.
-    L 7.9.a.9.7.9.7.5.
-    L 6.8.a.8.6.8.a.8.
-    L 8.9.b.9.8.9.b.b.
-    L b...............` },
+    C a..a..a...m.a... 06c 036ac
+    D c...s.k..kk.s..k 04c 046ac
+    B 0.000..00.000.5. 048c 0248ace
+    D k..ks.k...k.s.ss 04a 046ace
+    L 5..5..7...9..97. 06ae 06ae
+    L ....4.3.4...7... 48c 468c
+    L 6..6..8...a..a8. 06ae 036ae
+    L ....5..5..8..... 4a 47a
+    C a.mm..a.mm..a.mm 06c 0268ce
+    H ..oxx.oxx.oxx.ox 26a 246ace
+    D k...s.k.k.s.tttu 04a 0468ace
+    D c.k.s..kk.k.s.kk 08c 0248ace
+    L b.....9...7.5... 06c 06ac
+    L ..9..9a..a9.7... 26c 26ac
+    L 8.8.6.8.a...8... 048 02468c
+    L b...8.....5...2. 04a 04ae
+    !DBHL C a.......a....... 08 08
+    D k..k..s.......kk 06 036e
+    D k...k...s.s.s.s. 048 048ace
+    D k.s.s.ssssssttuu 048c 02468ace
+    D c..ks.k..kk.s.kk 06a 046ace
+    B 0.00..1..1..0.00 06c 0269ce
+    C a.mma.a...a.m.a. 04ae 0246ace
+    H x.oxx.oxx.oxx.ox 26a 0268ae
+    L 5.799..9b...9.7. 048 0248ce
+    L 7..7..a...9..79. 06ae 036ae
+    L ..6..8a..a..8.6. 26c 269ce
+    L 888.5...888.b.5. 08c 0248ac
+    L 5..7..9.b....... 08 0368` },
 ];
 const LEVELS = ['쉬움','보통','어려움'];
 const LETTER = {D:0,B:1,H:2,C:3,L:4};
-// gap: 연달아 누르는 최소 칸 수, win: 판정 폭(초), miss: 놓쳤을 때 게이지 감소
+// gap: 만든 곡에서 연달아 누르는 최소 칸 수, win: 판정 폭(초), miss: 놓쳤을 때 게이지 감소
 const DIFFS = [{gap:4,win:.16,good:.055,miss:4},{gap:2,win:.13,good:.05,miss:7},{gap:1,win:.1,good:.04,miss:9}];     // win 맞힘, good Perfect (앞뒤 초)
 const inTurn = (song,list,i) => song.phrase ? list.filter(L=>L.slot!==4||L.playLap%song.phrase===i%song.phrase) : list;      // i번째 바퀴 차례인 가락만
 const previewOf = (song,d) => inTurn(song,buildGame(song,d).outro,3).map(L=>L.view).sort((a,b)=>a.slot-b.slot);
+// 만든 곡에서 칠 칸 고르기: 센 칸을 많이 담는 조합을 찾고, 다음 바퀴 첫 박을 막는 칸은 버린다. 만든 곡은 느려서 쉬움도 3칸(0.43초)이면 넉넉하다
+function pickSteps(at,next,gap,last) {
+  const can = at.filter(a => a>=last+gap && a<=(next.includes(0)?16-gap:15)), worth = a => a===0?3:a===8?2.4:a%4===0?2:a%2===0?1.4:.3, best = [];
+  best[can.length] = [0,[]];
+  for (let k=can.length-1;k>=0;k--) {
+    const j = can.findIndex(a=>a>=can[k]+gap), [sum,rest] = best[j<0?can.length:j], take = sum+worth(can[k]);
+    best[k] = take>best[k+1][0] ? [take,[can[k],...rest]] : best[k+1];
+  }
+  return best[0][1];
+}
 function buildGame(song,diff) {
-  const D = DIFFS[diff], laps = [], notes = [], now = {}, strength = s => s%16===0?5:s%8===0?4:s%4===0?3:s%2===0?2:1;
-  let lastAbs = -99;
+  const D = DIFFS[diff], laps = [], notes = [], now = {}; let last = -99;
   const seq = song.seq || song.chart.trim().split('\n').map((line,i) => {
-    const m = /^(?:!([A-Z]+) )?([DBHCL]) (\S{16})$/.exec(line.trim()); if (!m) throw Error(song.id+' '+(i+1)+'번째 줄: '+line);
+    const m = /^(?:!([A-Z]+) )?([DBHCL]) (\S{16}) ([0-9a-f]+) ([0-9a-f]+)$/.exec(line.trim()); if (!m) throw Error(song.id+' '+(i+1)+'번째 줄: '+line);
     const at = [...m[3]].flatMap((c,step)=>c==='.'?[]:[step]);
-    return { slot:LETTER[m[2]], drop:[...m[1]||''].map(c=>LETTER[c]), at, ch:at.map(step=>m[3][step]) };
+    return { slot:LETTER[m[2]], drop:[...m[1]||''].map(c=>LETTER[c]), at, ch:at.map(step=>m[3][step]), picks:[m[4],m[5]].map(t=>[...t].map(c=>parseInt(c,16))) };
   });
-  seq.forEach(({slot,drop=[],at,ch},i) => {
+  seq.forEach(({slot,drop=[],at,ch,picks},i) => {
     for (const d of drop) for (const k in now) if (now[k].slot===d) delete now[k];
     const x = {...INSTS[slot],...song.names?.[slot]}, L = {...x,slot,at,ch,notes:[],playLap:i,kit:song.kit};
-    const pick = [];
-    [...L.at].sort((a,b)=>strength(b)-strength(a)||a-b).forEach(a => { if (pick.every(p=>Math.abs(p-a)>=D.gap) && i*16+a-lastAbs>=D.gap) pick.push(a); });
-    pick.sort((a,b)=>a-b); if (pick.length) lastAbs = i*16+pick.at(-1);
+    const pick = D.gap<2 ? at : picks ? picks[diff] : pickSteps(at,seq[i+1]?.at||[],Math.min(3,D.gap),last-i*16);
+    if (pick.length) last = i*16+pick.at(-1);
     pick.forEach((step,n) => { const k = L.at.indexOf(step); L.notes[k] = {t:(i*16+step)*STEP,step,k,L,dir:n%2?-1:1,i:notes.length}; notes.push(L.notes[k]); });
     L.view = {...x,slot,at:pick,playLap:i,notes:pick.map(s=>L.notes[L.at.indexOf(s)])};
     laps.push({s:0,kind:'game',layer:L,loops:Object.values(now).filter(v=>v.slot!==slot||slot===4&&song.round)});
@@ -526,8 +535,8 @@ function schedule(abs) {     // 한 칸 분량의 배경 소리 예약
   const loops = loopsAt(lap);
   for (const L of loops) { const k = L.at.indexOf(step); if (k>=0 && alive(L,k)) hitSound(L,k,lap,t,.8); }
   if (info.kind==='listen') { const k = info.layer.at.indexOf(step); if (k>=0) hitSound(info.layer,k,lap,t); }
-  // 칠 차례인 음도 정확한 때에 저절로 난다. 치면 그 위에 힘이 실리고, 놓치면 다음 바퀴부터 사라진다
-  if (info.kind==='game'||info.kind==='play') { const L = info.layer, k = L.at.indexOf(step); if (k>=0) hitSound(L,k,lap,t,.7); }
+  // 칠 차례인 음도 정확한 때에 저절로 난다. 치면 그 위에 힘이 실리고, 놓치면 다음 바퀴부터 사라진다. 점이 없는 칸은 작게 울려 점과 강세가 맞는다
+  if (info.kind==='game'||info.kind==='play') { const L = info.layer, k = L.at.indexOf(step); if (k>=0) hitSound(L,k,lap,t,L.notes[k]?.7:.4); }
   if (info.kind==='make') { const L = S.make.layers[S.make.cur], k = L.at.indexOf(step); if (k>=0 && L.takeLap!==lap) hitSound(L,k,lap,t,.9); }
   if (step%2===0 && !(S.make?.done)) guide(step,Math.max(t,ac.currentTime),loops.some(L=>L.inst==='drum'&&L.at.length));
   for (const e of S.solo) if (e.lap===lap-1 && e.step===step) soloSound(e.m,t,.5);
